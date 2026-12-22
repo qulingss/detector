@@ -9,6 +9,8 @@
 训练、消融、前端推理全部复用同一份，修掉了英文侧"按 split 各自 zscore"的不一致。
 
 输出：features/bi_train.npz、features/bi_test.npz
+      键 X_cls(384) / X_multi(392) 与旧版完全一致，前端零改动；
+      另存 X_full(1024) 完整语义向量，供 bilingual_dim_ablation.py 做维度对照消融。
       features/bi_style_norm.npz
 运行： python bilingual_extract_features.py
 """
@@ -43,14 +45,18 @@ def main():
         langs = np.array([r["language"] for r in rs])
         t = time.time()
         print(f"[{split}] 抽取 {len(texts)} 条中英文特征 ...", flush=True)
-        X = encode(texts, tok, model)
+        # 一次前向取完整 1024 维；本地截前 384 维再归一化，与旧版 encode() 口径一致
+        FULL = encode(texts, tok, model, dim=1024)
+        sem = np.ascontiguousarray(FULL[:, :C.TEXT_EMBED_DIM])
+        X = (sem / np.maximum(np.linalg.norm(sem, axis=1, keepdims=True), 1e-12)).astype(np.float32)
         stat = transform(texts, norm)
         Xm = np.concatenate([X, stat], axis=1).astype(np.float32)
         out = C.BI_FEATURE_TRAIN if split == "train" else C.BI_FEATURE_TEST
-        np.savez_compressed(out, X_cls=X, X_multi=Xm, y=y, groups=groups,
-                            langs=langs, texts=np.array([x[:300] for x in texts]))
-        print(f"[{split}] 保存 {out}  X_cls {X.shape}  X_multi {Xm.shape}"
-              f"  用时 {time.time()-t:.1f}s\n", flush=True)
+        np.savez_compressed(out, X_cls=X, X_multi=Xm, X_full=FULL, y=y,
+                            groups=groups, langs=langs,
+                            texts=np.array([x[:300] for x in texts]))
+        print(f"[{split}] 保存 {out}  X_cls {X.shape}  X_multi {Xm.shape}  "
+              f"X_full {FULL.shape}  用时 {time.time()-t:.1f}s\n", flush=True)
 
 
 if __name__ == "__main__":

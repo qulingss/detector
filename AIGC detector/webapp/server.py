@@ -14,6 +14,7 @@
   GET  /api/text_samples   英文侧（保留）测试文本示例
   GET  /api/bi_info        中英双语模型信息（含分语言准确率）
   GET  /api/bi_summary     双语消融汇总（读 results/双语_消融汇总.csv）
+  GET  /api/bi_dim         语义维度对照消融（读 results/双语_维度消融.csv）
   GET  /api/bi_samples     双语测试文本示例（中英各若干条）
   GET  /img/<name>         results/ 下的结果图（白名单，防目录穿越）
   GET  /sample/<name>      data/test/ 下的示例图
@@ -54,7 +55,8 @@ IMAGES = ["训练曲线.png", "消融汇总.png", "模型对比.png",
           "文字_训练曲线.png", "文字_消融汇总.png", "文字_模型对比.png",
           "文字_评测_MLP分类头.png", "文字_评测_逻辑回归基线.png",
           "双语_训练曲线.png", "双语_消融汇总.png", "双语_模型对比.png",
-          "双语_评测_MLP分类头.png", "双语_评测_逻辑回归基线.png"]
+          "双语_评测_MLP分类头.png", "双语_评测_逻辑回归基线.png",
+          "双语_维度消融.png"]
 
 
 def infer_pil(img):
@@ -93,6 +95,14 @@ def read_summary():
 
 def read_text_summary():
     p = os.path.join(C.RESULT_DIR, C.TEXT_RESULT_PREFIX + "消融汇总.csv")
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def read_bi_dim():
+    p = os.path.join(C.RESULT_DIR, C.BI_RESULT_PREFIX + "维度消融.csv")
     if not os.path.exists(p):
         return []
     with open(p, encoding="utf-8-sig", newline="") as f:
@@ -198,6 +208,8 @@ class Handler(BaseHTTPRequestHandler):
             self.json(text_samples())
         elif path == "/api/bi_summary":
             self.json(read_bi_summary())
+        elif path == "/api/bi_dim":
+            self.json(read_bi_dim())
         elif path == "/api/bi_samples":
             self.json(bi_samples())
         elif path == "/api/bi_info":

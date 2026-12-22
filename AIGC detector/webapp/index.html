@@ -240,6 +240,11 @@ textarea:focus{outline:none;border-color:#7B4AB5;background:#fff}
     <p class="hint">四组实验：语义+风格特征融合 / 样本量 / 分语言与跨语言泛化（含留一中文生成器）/ 扰动鲁棒性。</p>
     <table><thead><tr><th>实验</th><th>训练样本</th><th>测试样本</th><th>accuracy</th><th>AUC</th></tr></thead><tbody id="txtTbody"></tbody></table>
   </div>
+  <div class="card">
+    <h2>语义维度对照消融（384 vs 1024）</h2>
+    <p class="hint">同一划分、同一超参、同一测试集，只改 MRL 截断维度；8 维风格统计固定不变。用数字检验 384 维是折中还是拍脑袋。</p>
+    <table><thead><tr><th>语义维度</th><th>总维度</th><th>可训练参数</th><th>accuracy</th><th>AUC</th></tr></thead><tbody id="dimTbody"></tbody></table>
+  </div>
 </div>
 
 <div class="foot">
@@ -347,12 +352,16 @@ $('#btnTxt').onclick=async()=>{
       ['中文准确率',i.zh_acc.toFixed(4)],['英文准确率',i.en_acc.toFixed(4)]
     ].map((x,n)=>'<div class="kpi"><div class="v"'+(n===1||n===3?' style="color:#7B4AB5"':'')+'>'+x[1]+'</div><div class="k">'+x[0]+'</div></div>').join('');
   }catch(e){}
-  const names=['双语_训练曲线.png','双语_消融汇总.png','双语_模型对比.png','双语_评测_MLP分类头.png','双语_评测_逻辑回归基线.png'];
-  const caps=['双语训练曲线（loss 与验证准确率）','双语四组消融汇总（含跨语言泛化）','模型对比与分语言准确率','MLP 分类头：ROC 曲线与混淆矩阵','逻辑回归基线：ROC 曲线与混淆矩阵'];
+  const names=['双语_训练曲线.png','双语_消融汇总.png','双语_模型对比.png','双语_评测_MLP分类头.png','双语_评测_逻辑回归基线.png','双语_维度消融.png'];
+  const caps=['双语训练曲线（loss 与验证准确率）','双语四组消融汇总（含跨语言泛化）','模型对比与分语言准确率','MLP 分类头：ROC 曲线与混淆矩阵','逻辑回归基线：ROC 曲线与混淆矩阵','语义维度对照消融（256/384/512/1024）'];
   $('#txtGallery').innerHTML=names.map((n,k)=>'<figure><img src="/img/'+encodeURIComponent(n)+'" alt="'+caps[k]+'"><figcaption>'+caps[k]+'</figcaption></figure>').join('');
   try{
     const rows=await api('/api/bi_summary');
     $('#txtTbody').innerHTML=rows.map(r=>'<tr'+(r['实验']==='A-语义加风格特征融合'?' class="hl"':'')+'><td>'+r['实验']+'</td><td class="num">'+r['训练样本']+'</td><td class="num">'+r['测试样本']+'</td><td class="num">'+r['accuracy']+'</td><td class="num">'+r['AUC']+'</td></tr>').join('');
+  }catch(e){}
+  try{
+    const rows=await api('/api/bi_dim');
+    $('#dimTbody').innerHTML=rows.map(r=>'<tr'+(r['语义维度']==='384'?' class="hl"':'')+'><td class="num">'+r['语义维度']+'</td><td class="num">'+r['总维度']+'</td><td class="num">'+Number(r['可训练参数']).toLocaleString()+'</td><td class="num">'+r['accuracy']+'</td><td class="num">'+r['AUC']+'</td></tr>').join('');
   }catch(e){}
   try{
     const s=await api('/api/bi_samples');

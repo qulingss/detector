@@ -46,10 +46,15 @@ def build_backbone():
     return tok, model
 
 
-def encode(texts, tok, model, batch_size=None, max_len=None):
-    """返回 (N, 384) 的 float32 特征矩阵"""
+def encode(texts, tok, model, batch_size=None, max_len=None, dim=None):
+    """返回 (N, dim) 的 float32 特征矩阵；dim 默认 C.TEXT_EMBED_DIM(384)。
+
+    Qwen3-Embedding 原生 1024 维，MRL 套娃表示允许截前 N 维后单独归一化使用。
+    传 dim=1024 可取完整向量（维度对照消融用），不影响默认的 384 维口径。
+    """
     bs = batch_size or C.TEXT_BATCH_SIZE
     ml = max_len or C.TEXT_MAX_LENGTH
+    d = dim or C.TEXT_EMBED_DIM
     feats = []
     for i in range(0, len(texts), bs):
         chunk = texts[i:i + bs]
@@ -59,7 +64,7 @@ def encode(texts, tok, model, batch_size=None, max_len=None):
             hs = model(**enc).last_hidden_state    # (B, L, 1024)
         idx = enc["attention_mask"].sum(1) - 1    # last-token pooling
         v = hs[torch.arange(len(chunk), device=C.DEVICE), idx]
-        v = torch.nn.functional.normalize(v[:, :C.TEXT_EMBED_DIM].float(), p=2, dim=1)
+        v = torch.nn.functional.normalize(v[:, :d].float(), p=2, dim=1)
         feats.append(v.cpu().numpy().astype(np.float32))
         if (i // bs) % 10 == 0:
             print(f"  {min(i+bs, len(texts))}/{len(texts)}", flush=True)

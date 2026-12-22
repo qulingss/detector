@@ -5,10 +5,11 @@ import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 steps = [
-    ("1/4 合并中英文公开数据集", ["bilingual_prepare_data.py"]),
-    ("2/4 抽取中英文特征（本机约 15 分钟，纯 CPU）", ["bilingual_extract_features.py"]),
-    ("3/4 训练双语分类头并评测", ["bilingual_train.py"]),
-    ("4/4 消融实验与汇总图表", ["bilingual_experiments.py"]),
+    ("1/5 合并中英文公开数据集", ["bilingual_prepare_data.py"]),
+    ("2/5 抽取中英文特征（扩容后约 30 分钟，纯 CPU）", ["bilingual_extract_features.py"]),
+    ("3/5 训练双语分类头并评测", ["bilingual_train.py"]),
+    ("4/5 消融实验与汇总图表", ["bilingual_experiments.py"]),
+    ("5/5 语义维度对照消融（384 vs 1024）", ["bilingual_dim_ablation.py"]),
 ]
 for title, argv in steps:
     print("\n" + "=" * 60)

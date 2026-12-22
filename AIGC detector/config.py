@@ -26,7 +26,8 @@ HF_MODEL = "facebook/dinov3-vits16-pretrain-lvd1689m"
 LOCAL_MODEL_DIR = os.path.join(ROOT, "weights", "dinov3-vits16")
 
 # 每个 split 每类最多用多少张图（CPU 友好，先小后大）
-MAX_PER_CLASS = 800
+# 2026-12-22 扩容：Tiny-GenImage 下 2 个分片，训练图每类 800 → 1600
+MAX_PER_CLASS = 1600
 
 # 分类头训练超参（这里就是"训练"发生的地方）
 EPOCHS = 30
@@ -35,8 +36,8 @@ LR = 1e-3
 WEIGHT_DECAY = 1e-4
 HIDDEN_DIM = 128
 
-# 消融实验的样本量梯度
-SAMPLE_SIZES = [100, 200, 400, 800]
+# 消融实验的样本量梯度（扩容后多一档，用实验曲线证明加样本仍有效）
+SAMPLE_SIZES = [100, 200, 400, 800, 1600]
 
 # ============ 文字模态（AI 生成文字鉴别）：与图片侧共用分类头，独立训练 ============
 # 冻结骨干：Qwen3-Embedding-0.6B（阿里 2025.6，Apache 2.0，MRL 支持自定义维度）
@@ -47,7 +48,7 @@ TEXT_EMBED_DIM = 384          # MRL：从 1024 维里取前 384 维
 # 以下三个值是在本机实测过的 CPU 最优组合（32 条/批、截断 64 token ≈ 0.31 s/条）
 TEXT_MAX_LENGTH = 64          # 每条文本最多 64 个 token（两侧同样截断，公平）
 TEXT_BATCH_SIZE = 32          # 抽特征时的批大小
-TEXT_MAX_PER_SPLIT = 800      # 每个 split 800 条，与图片侧 1600 张训练图规模对称
+TEXT_MAX_PER_SPLIT = 1600     # 每个 split 1600 条（扩容），双语线英文语料随之翻倍
 
 # 文字侧结果统一加前缀，绝不覆盖图片侧的成果
 TEXT_RESULT_PREFIX = "文字_"
@@ -71,7 +72,7 @@ BI_DATA_DIR = os.path.join(DATA_ROOT, "text_bi")
 BI_FEATURE_TRAIN = os.path.join(FEATURE_DIR, "bi_train.npz")
 BI_FEATURE_TEST = os.path.join(FEATURE_DIR, "bi_test.npz")
 BI_STYLE_NORM = os.path.join(FEATURE_DIR, "bi_style_norm.npz")
-BI_MAX_PER_CLASS = 800          # 每种语言、每个类别最多取多少条
+BI_MAX_PER_CLASS = 1600         # 每种语言、每个类别最多取多少条（扩容翻倍）
 BI_STYLE_DIM = 8                # 中英通用的 8 维风格统计特征
 
 os.makedirs(FEATURE_DIR, exist_ok=True)
