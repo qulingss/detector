@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 生成图片鉴别器 · 演示界面</title>
+<style>
+:root{--bg:#F6F8FB;--card:#FFFFFF;--line:#E3E8EF;--text:#1B2430;--muted:#5A6678;--blue:#185FA5;--blue-l:#E6F1FB;--green:#0F6E56;--green-l:#E1F5EE;--amber:#BA7517;--amber-l:#FAEEDA;--red:#A32D2D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Microsoft YaHei","Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:22px;font-weight:600;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.badge{background:var(--amber-l);color:var(--amber);border:1px solid #F0D9A8;border-radius:20px;padding:5px 12px;font-size:12px;white-space:nowrap}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+nav button{border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:#ECF1F7}
+nav button.on{background:var(--blue);color:#fff}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 4px}
+.card .hint{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.drop{border:2px dashed #C8D5E4;border-radius:10px;padding:30px 16px;text-align:center;cursor:pointer;background:#FAFCFF;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--blue-l)}
+.drop .big{font-size:15px;font-weight:500;margin-bottom:4px}
+.drop .small{color:var(--muted);font-size:12px}
+input[type=file]{display:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+select,button.act{flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font-size:13px;cursor:pointer}
+button.act{background:var(--blue);color:#fff;border-color:var(--blue);flex:0 0 auto;min-width:96px}
+button.act:hover{background:#0C447C}
+button.act:disabled{opacity:.5;cursor:wait}
+#preview{max-width:100%;max-height:210px;border-radius:8px;border:1px solid var(--line);margin-top:14px;display:none}
+.verdict{font-size:26px;font-weight:600;margin:6px 0 2px}
+.verdict.real{color:var(--green)}
+.verdict.fake{color:var(--red)}
+.meta{color:var(--muted);font-size:12.5px}
+.bar{margin:14px 0}
+.bar .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.track{height:10px;border-radius:6px;background:#EDF1F6;overflow:hidden}
+.fill{height:100%;border-radius:6px;transition:width .35s}
+.fill.real{background:var(--green)}
+.fill.fake{background:#D85A30}
+.empty{color:var(--muted);font-size:13px;padding:30px 0;text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi .v{font-size:23px;font-weight:600;color:var(--blue)}
+.kpi .k{font-size:12px;color:var(--muted);margin-top:2px}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:820px){.gallery{grid-template-columns:1fr}}
+.gallery figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gallery img{width:100%;display:block}
+.gallery figcaption{padding:9px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:500;background:#FAFCFF}
+td.num{font-variant-numeric:tabular-nums}
+.hl{color:var(--blue);font-weight:600}
+.svgbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+.formula{background:var(--blue-l);border-left:3px solid var(--blue);padding:12px 14px;border-radius:0 8px 8px 0;font-size:13px;margin:14px 0}
+.template{background:#FAFCFF;border:1px solid var(--line);border-radius:10px;padding:16px;font-size:13.5px;line-height:1.9}
+.q{margin:0 0 12px;padding-left:14px;border-left:3px solid var(--green-l)}
+.q b{font-weight:600}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+ul.check li:before{content:"○";color:var(--blue);margin-right:9px}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.8}
+textarea{width:100%;min-height:170px;padding:12px;border:1px solid var(--line);border-radius:9px;font:13px/1.7 inherit;color:var(--text);resize:vertical;background:#FAFCFF}
+textarea:focus{outline:none;border-color:#7B4AB5;background:#fff}
+.purple{color:#7B4AB5}
+.notice{background:#F5F0FC;border-left:3px solid #7B4AB5;padding:13px 16px;border-radius:0 9px 9px 0;font-size:13px;line-height:1.85}
+.notice b{font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>AI 生成内容鉴别器 · 演示界面</h1>
+    <p class="sub">两条独立训练的算法线：图片（DINOv3）／文字（Qwen3-Embedding，支持中文、英文）　|　共用同一套 MLP 分类头框架</p>
+  </div>
+  <div class="badge">演示工具 · 作业主体仍按「仅算法」申报</div>
+</header>
+
+<nav>
+  <button class="on" data-p="p1">① 图片演示</button>
+  <button data-p="p2">② 图片实验结果</button>
+  <button data-p="p3">③ 模型框图</button>
+  <button data-p="p4">④ 讲演要点</button>
+  <button data-p="p5" style="color:#7B4AB5">⑤ 文字鉴别</button>
+</nav>
+
+<div class="panel on" id="p1">
+  <div class="grid2">
+    <div class="card">
+      <h2>选择一张图片</h2>
+      <p class="hint">拖拽、点击上传，或从测试集挑一张做演示。图片只在本地处理，不会上传外网。</p>
+      <div class="drop" id="drop">
+        <div class="big">点击或拖拽图片到这里</div>
+        <div class="small">支持 jpg / png / webp，会自动缩放到 224×224</div>
+        <input type="file" id="file" accept="image/*">
+      </div>
+      <div class="row">
+        <select id="samples"><option value="">从测试集挑一张示例…</option></select>
+        <button class="act" id="btnSample">演示</button>
+      </div>
+      <img id="preview" alt="预览">
+    </div>
+    <div class="card">
+      <h2>判别结果</h2>
+      <p class="hint">模型输出两类的 softmax 概率，取较大者为判定结果。</p>
+      <div id="result"><div class="empty">还没有结果，先选一张图片</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>这个模型是什么</h2>
+    <p class="hint" id="info">加载中…</p>
+  </div>
+</div>
+
+<div class="panel" id="p2">
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <h2>实验结果图表</h2>
+    <p class="hint">由 train_and_eval.py 与 run_experiments.py 自动生成，图片直接来自 results/ 目录。</p>
+    <div class="gallery" id="gallery"></div>
+  </div>
+  <div class="card">
+    <h2>消融实验数值表</h2>
+    <p class="hint">12 行来自 results/消融汇总.csv，四组实验：特征融合 / 样本量 / 跨生成器 / 扰动鲁棒性。</p>
+    <table><thead><tr><th>实验</th><th>训练样本</th><th>测试样本</th><th>accuracy</th><th>AUC</th></tr></thead><tbody id="tbody"></tbody></table>
+  </div>
+</div>
+
+<div class="panel" id="p3">
+  <div class="card">
+    <h2>模型框图（评分表 30 分「设计合理性」主要看这个）</h2>
+    <p class="hint">黄色部分是唯一发生训练、权重被更新的地方；灰色为冻结骨干与数据、推理流程。</p>
+    <div class="svgbox">
+    <svg viewBox="0 0 680 306" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <g><rect x="40" y="50" width="160" height="56" rx="8" fill="#F1EFE8" stroke="#B4B2A9" stroke-width=".5"/><text x="120" y="70" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">图片数据</text><text x="120" y="88" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">2114 张，带真假标签</text></g>
+      <g><rect x="260" y="50" width="160" height="56" rx="8" fill="#F1EFE8" stroke="#B4B2A9" stroke-width=".5"/><text x="340" y="70" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">DINOv3 冻结骨干</text><text x="340" y="88" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">图片 → 384 维特征</text></g>
+      <g><rect x="480" y="50" width="160" height="56" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width=".5"/><text x="560" y="70" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#633806">MLP 分类头</text><text x="560" y="88" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#854F0B">交叉熵 + AdamW 训练</text></g>
+      <path d="M200 78 L254 78" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <path d="M420 78 L474 78" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <path d="M560 106 L560 146 Q560 152 554 152 L126 152 Q120 152 120 158 L120 184" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <g><rect x="40" y="190" width="160" height="56" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width=".5"/><text x="120" y="210" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#633806">mlp_head.pt</text><text x="120" y="228" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#854F0B">49,538 个训练好的参数</text></g>
+      <g><rect x="260" y="190" width="160" height="56" rx="8" fill="#F1EFE8" stroke="#B4B2A9" stroke-width=".5"/><text x="340" y="210" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">单图推理</text><text x="340" y="228" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">输出真实/生成概率</text></g>
+      <path d="M200 218 L254 218" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="440" y="212" font-size="12" fill="#5F5E5A">权重 + 冻结骨干一起加载，</text>
+      <text x="440" y="232" font-size="12" fill="#5F5E5A">给任意新图输出真假概率</text>
+      <text x="40" y="282" font-size="12" fill="#888780">黄色 = 训练 / 训练产物；灰色 = 冻结骨干、数据与推理（不更新权重）</text>
+    </svg>
+    </div>
+    <div class="formula">
+      <b>目标函数</b>　L = −Σ y·log(ŷ)　（交叉熵，nn.CrossEntropyLoss）<br>
+      <b>最优化</b>　AdamW，lr 1e-3，weight_decay 1e-4，30 epoch，batch 32<br>
+      <b>数据划分</b>　训练 1268 / 验证 423 / 测试 423（分层抽样，seed 42）
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="p4">
+  <div class="card">
+    <h2>3 分钟讲演模板</h2>
+    <p class="hint">按课程群给的模板填写，数字取自当前 results/ 的真实结果。</p>
+    <div class="template" id="tpl">我叫××，针对 AI 生成图片难以辨别的场景，为实现图片真实性鉴别功能，我完成了一个基于 DINOv3 特征的真假图像分类算法，采用了 DINOv3 视觉基础模型与自训练的 MLP 神经网络分类头，在原有方法上融合了多层特征并做了跨生成器验证，采用了 Tiny-GenImage 与 Mirage-Test 公开数据集，训练集 1268 个样本、验证集 423 个、测试集 423 个，从准确率由 <span id="tplBase">0.813</span> 提升到 <span id="tplImp">0.858</span> 可以看到改进后的模型达到更好效果。</div>
+    <div class="row"><button class="act" id="copy">复制模板</button></div>
+  </div>
+  <div class="card">
+    <h2>讲演前必须能口头答出的 3 个问题</h2>
+    <p class="q"><b>你训练了什么？</b><br>训练的是接在 DINOv3 后面的 2 层 MLP 分类头（384→128→2，49,538 个参数）。DINOv3 是冻结的预训练骨干，只负责把图片变成特征向量。不是「只调 API」，因为有可训练参数、loss.backward() 和 optimizer.step()。</p>
+    <p class="q"><b>目标函数和最优化是什么？</b><br>交叉熵损失 nn.CrossEntropyLoss()，AdamW 优化器，lr 1e-3，30 epoch，batch 32，权重衰减 1e-4。</p>
+    <p class="q"><b>你的改进是什么，怎么验证的？</b><br>把只用最后一层 cls token 特征，改成拼接 4 个中间层的 cls token 特征（多层融合）；同一划分做对照实验比准确率/AUC，再加跨生成器泛化、样本量、扰动鲁棒性三组消融。</p>
+    <p class="q"><b>文字鉴别支持哪些语言？为什么能做中文？</b><br>支持中文、英文。中文用 2026 年的 Chinese AI Detection Dataset（MIT，知乎/新闻/论文人写，对上 DeepSeek-V3.2、Kimi-K2、GPT-5 等新模型生成），英文沿用 2025 的 Defactify，双语合并训练同一个 392 维分类头；风格统计特征改成中英通用口径，并统一保存归一化参数。报告里分语言报准确率，还做了「只中文训→测英文」的跨语言泛化对照。</p>
+  </div>
+  <div class="card">
+    <h2>检查清单</h2>
+    <ul class="check">
+      <li>两套现成公开数据集已下载导入（Tiny-GenImage 1600 张 + Mirage-Test 514 张）</li>
+      <li>DINOv3 权重已转换好，依赖已装好</li>
+      <li>python run_all.py 已跑通，results/ 里有图（实测 3.3 分钟）</li>
+      <li>python predict_one.py 自检 10/10，讲演现场可用本界面演示单图推理</li>
+      <li id="ckNum">记录真实数字（数字见「实验结果」页，随 CSV 自动更新）</li>
+      <li>模型框图 / 6 页 PPT / 3 分钟计时演练</li>
+      <li>尽快按 QQ 群要求发 PPT 报名讲演（顺序按发送先后排）</li>
+    </ul>
+  </div>
+</div>
+
+<div class="panel" id="p5">
+  <div class="card">
+    <h2 class="purple">文字鉴别：独立训练、支持中文与英文</h2>
+    <div class="notice">
+      <b>是的，必须分开训练，但共用同一套工程。</b><br>
+      图片和文字是两种不同模态：输入一个是像素、一个是 token；冻结骨干一个是 DINOv3（视觉 2025.8）、
+      一个是 Qwen3-Embedding-0.6B（语言 2025.6）；数据集也完全不同。一个分类头不可能同时吃两种输入。<br>
+      现有 <code>results/mlp_head.pt</code>（图片）、<code>results/文字_mlp_head.pt</code>（英文单语，保留）、
+      <code>results/双语_mlp_head.pt</code>（<b>当前界面使用，中文+英文</b>）三份独立权重。<br>
+      中文数据来自 <b>Chinese AI Detection Dataset（2026，MIT）</b>：知乎/百科/新闻/论文人写，
+      对上 GPT-4.1-mini、DeepSeek-V3.2、Kimi-K2、Gemini-2.5-Flash、Claude-4.5、GPT-5、Qwen-Max 等
+      2025–2026 新模型生成文本；英文沿用 Defactify_Text_Dataset（2025）。<br>
+      特征为 <b>384 维语义 + 8 维中英通用风格统计 = 392 维</b>，
+      <code>MLPHead / train_mlp / predict_proba</code> 与消融、出图、界面全部原样复用。
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>输入一段文字</h2>
+      <p class="hint">支持<b>中文、英文</b>：粘贴任意段落，或从双语测试集挑一条示例。文本只在本机处理。</p>
+      <textarea id="txt" placeholder="在这里粘贴一段中文或英文（建议 40 字以上）…"></textarea>
+      <div class="row">
+        <select id="txtSamples"><option value="">从测试文本挑一条示例…</option></select>
+      </div>
+      <div class="row"><button class="act" id="btnTxt" style="background:#7B4AB5;border-color:#7B4AB5">鉴别这段文字</button></div>
+    </div>
+    <div class="card">
+      <h2>判别结果</h2>
+      <p class="hint" id="txtInfo">加载中…</p>
+      <div id="txtResult"><div class="empty">还没有结果，先输入或选一段文字</div></div>
+    </div>
+  </div>
+
+  <div class="kpis" id="txtKpis"></div>
+
+  <div class="card">
+    <h2>双语文字侧实验结果图表</h2>
+    <p class="hint">由 bilingual_train.py 与 bilingual_experiments.py 自动生成，统一「双语_」前缀；英文单语版「文字_」成果完整保留。</p>
+    <div class="gallery" id="txtGallery"></div>
+  </div>
+  <div class="card">
+    <h2>双语消融实验数值表</h2>
+    <p class="hint">四组实验：语义+风格特征融合 / 样本量 / 分语言与跨语言泛化（含留一中文生成器）/ 扰动鲁棒性。</p>
+    <table><thead><tr><th>实验</th><th>训练样本</th><th>测试样本</th><th>accuracy</th><th>AUC</th></tr></thead><tbody id="txtTbody"></tbody></table>
+  </div>
+</div>
+
+<div class="foot">
+  图片数据：Tiny-GenImage（GenImage 官方精简版，cc-by-nc-sa-4.0）、Mirage-Test（2025.11 OmniAID，MIT）<br>
+  文字数据：Chinese AI Detection Dataset（2026，MIT，中文）+ Defactify_Text_Dataset（2025，英文）→ 支持中文、英文<br>
+  仅做「鉴别」，不做换脸或伪造；不拍人脸、不使用未授权数据 · 本机离线运行，数据不上传外网
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$$('nav button').forEach(b=>b.onclick=()=>{
+  $$('nav button').forEach(x=>x.classList.remove('on'));
+  $$('.panel').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); $('#'+b.dataset.p).classList.add('on');
+});
+
+async function api(u,o){const r=await fetch(u,o);return r.json()}
+
+function render(d){
+  if(d.error){$('#result').innerHTML='<div class="empty">出错：'+d.error+'</div>';return}
+  const real=d.real*100, fake=d.fake*100, isFake=d.fake>0.5;
+  $('#result').innerHTML=
+    '<div class="verdict '+(isFake?'fake':'real')+'">'+d.pred+'</div>'+
+    '<div class="meta">'+d.name+'　·　推理耗时 '+d.elapsed+' s</div>'+
+    '<div class="bar"><div class="lab"><span>真实照片</span><span>'+real.toFixed(1)+'%</span></div><div class="track"><div class="fill real" style="width:'+real+'%"></div></div></div>'+
+    '<div class="bar"><div class="lab"><span>AI 生成图</span><span>'+fake.toFixed(1)+'%</span></div><div class="track"><div class="fill fake" style="width:'+fake+'%"></div></div></div>'+
+    '<div class="meta">判定依据：两类 softmax 概率取较大者，阈值 0.5。</div>';
+}
+function busy(t){$('#result').innerHTML='<div class="empty">'+t+'</div>';$('#btnSample').disabled=true}
+function done(){$('#btnSample').disabled=false}
+
+async function predict(payload){busy('推理中…');try{render(await api('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}))}catch(e){$('#result').innerHTML='<div class="empty">请求失败：'+e+'</div>'}done()}
+
+$('#drop').onclick=()=>$('#file').click();
+$('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('over')};
+$('#drop').ondragleave=()=>$('#drop').classList.remove('over');
+$('#drop').ondrop=e=>{e.preventDefault();$('#drop').classList.remove('over');if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])};
+$('#file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])};
+function loadFile(f){
+  if(!f.type.startsWith('image/'))return;
+  const r=new FileReader();
+  r.onload=()=>{const p=$('#preview');p.src=r.result;p.style.display='block';predict({image:r.result,name:f.name})};
+  r.readAsDataURL(f);
+}
+$('#btnSample').onclick=()=>{
+  const v=$('#samples').value; if(!v)return;
+  const p=$('#preview');p.src='/sample/'+encodeURIComponent(v);p.style.display='block';
+  predict({sample:v});
+};
+$('#copy').onclick=async()=>{await navigator.clipboard.writeText($('#tpl').innerText);$('#copy').textContent='已复制';setTimeout(()=>$('#copy').textContent='复制模板',1500)};
+
+(async()=>{
+  try{
+    const i=await api('/api/info');
+    $('#info').textContent=i.backbone+' · '+i.head+'（'+i.params.toLocaleString()+' 个可训练参数）　|　'+i.train_data+' / '+i.test_data+'　|　'+i.split;
+    $('#kpis').innerHTML=[
+      ['基线准确率',i.baseline.toFixed(4)],['多层融合准确率',i.improved.toFixed(4)],
+      ['基线 AUC',i.baseline_auc.toFixed(4)],['融合后 AUC',i.improved_auc.toFixed(4)]
+    ].map((x,n)=>'<div class="kpi"><div class="v"'+(n===1||n===3?' style="color:var(--green)"':'')+'>'+x[1]+'</div><div class="k">'+x[0]+'</div></div>').join('');
+    $('#tplBase').textContent=i.baseline.toFixed(3);
+    $('#tplImp').textContent=i.improved.toFixed(3);
+    $('#ckNum').textContent='记录真实数字（准确率 '+i.baseline.toFixed(3)+'→'+i.improved.toFixed(3)+'，AUC '+i.baseline_auc.toFixed(4)+'→'+i.improved_auc.toFixed(4)+'）';
+  }catch(e){}
+  const names=['训练曲线.png','消融汇总.png','模型对比.png','评测_MLP分类头.png','评测_逻辑回归基线.png'];
+  const caps=['训练曲线（loss 与验证准确率，30 epoch）','四组消融实验汇总','逻辑回归基线 vs MLP 分类头','MLP 分类头：ROC 曲线与混淆矩阵','逻辑回归基线：ROC 曲线与混淆矩阵'];
+  $('#gallery').innerHTML=names.map((n,k)=>'<figure><img src="/img/'+encodeURIComponent(n)+'" alt="'+caps[k]+'"><figcaption>'+caps[k]+'</figcaption></figure>').join('');
+  try{
+    const rows=await api('/api/summary');
+    $('#tbody').innerHTML=rows.map(r=>'<tr'+(r['实验']==='A-多层特征融合'?' class="hl"':'')+'><td>'+r['实验']+'</td><td class="num">'+r['训练样本']+'</td><td class="num">'+r['测试样本']+'</td><td class="num">'+r['accuracy']+'</td><td class="num">'+r['AUC']+'</td></tr>').join('');
+  }catch(e){}
+  try{
+    const s=await api('/api/samples');
+    $('#samples').innerHTML='<option value="">从测试集挑一张示例…</option>'+s.map(x=>'<option value="'+x.name+'">'+x.label+' · '+x.name+'</option>').join('');
+  }catch(e){}
+})();
+
+/* ---------------- 文字侧 ---------------- */
+function renderTxt(d){
+  if(d.error){$('#txtResult').innerHTML='<div class="empty">出错：'+d.error+'</div>';return}
+  const real=d.real*100, fake=d.fake*100, isFake=d.fake>0.5;
+  $('#txtResult').innerHTML=
+    '<div class="verdict '+(isFake?'fake':'real')+'">'+d.pred+'</div>'+
+    '<div class="meta">'+d.name+'　·　推理耗时 '+d.elapsed+' s'+(d.first_load?'（首次加载骨干）':'')+'</div>'+
+    '<div class="bar"><div class="lab"><span>人写文本</span><span>'+real.toFixed(1)+'%</span></div><div class="track"><div class="fill real" style="width:'+real+'%"></div></div></div>'+
+    '<div class="bar"><div class="lab"><span>AI 生成</span><span>'+fake.toFixed(1)+'%</span></div><div class="track"><div class="fill" style="width:'+fake+'%;background:#7B4AB5"></div></div></div>'+
+    '<div class="meta">Qwen3-Embedding 384 维语义 + 8 维风格统计 = 392 维 → 双语 MLP 分类头 → softmax 概率。支持中文、英文。</div>';
+}
+$('#btnTxt').onclick=async()=>{
+  const v=$('#txt').value.trim();
+  if(v.length<10){$('#txtResult').innerHTML='<div class="empty">请至少输入 10 个字符</div>';return}
+  $('#txtResult').innerHTML='<div class="empty">推理中…首次调用需加载文字骨干（约 20 秒）</div>';
+  $('#btnTxt').disabled=true;
+  try{renderTxt(await api('/api/predict_text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:v})}))}
+  catch(e){$('#txtResult').innerHTML='<div class="empty">请求失败：'+e+'</div>'}
+  $('#btnTxt').disabled=false;
+};
+
+(async()=>{
+  try{
+    const i=await api('/api/bi_info');
+    $('#txtInfo').textContent=i.backbone+' · '+i.head+'（'+i.params.toLocaleString()+' 个可训练参数）　|　支持语言：'+i.languages+'　|　'+i.split;
+    $('#txtKpis').innerHTML=[
+      ['仅语义特征',i.baseline.toFixed(4)],['语义+风格融合',i.improved.toFixed(4)],
+      ['中文准确率',i.zh_acc.toFixed(4)],['英文准确率',i.en_acc.toFixed(4)]
+    ].map((x,n)=>'<div class="kpi"><div class="v"'+(n===1||n===3?' style="color:#7B4AB5"':'')+'>'+x[1]+'</div><div class="k">'+x[0]+'</div></div>').join('');
+  }catch(e){}
+  const names=['双语_训练曲线.png','双语_消融汇总.png','双语_模型对比.png','双语_评测_MLP分类头.png','双语_评测_逻辑回归基线.png'];
+  const caps=['双语训练曲线（loss 与验证准确率）','双语四组消融汇总（含跨语言泛化）','模型对比与分语言准确率','MLP 分类头：ROC 曲线与混淆矩阵','逻辑回归基线：ROC 曲线与混淆矩阵'];
+  $('#txtGallery').innerHTML=names.map((n,k)=>'<figure><img src="/img/'+encodeURIComponent(n)+'" alt="'+caps[k]+'"><figcaption>'+caps[k]+'</figcaption></figure>').join('');
+  try{
+    const rows=await api('/api/bi_summary');
+    $('#txtTbody').innerHTML=rows.map(r=>'<tr'+(r['实验']==='A-语义加风格特征融合'?' class="hl"':'')+'><td>'+r['实验']+'</td><td class="num">'+r['训练样本']+'</td><td class="num">'+r['测试样本']+'</td><td class="num">'+r['accuracy']+'</td><td class="num">'+r['AUC']+'</td></tr>').join('');
+  }catch(e){}
+  try{
+    const s=await api('/api/bi_samples');
+    $('#txtSamples').innerHTML='<option value="">从双语测试文本挑一条示例…</option>'+
+      s.map((x,k)=>'<option value="'+k+'">['+(x.language==='zh'?'中':'英')+'] '+x.label+' · '+x.generator.slice(0,22)+' · '+x.text.slice(0,30)+'…</option>').join('');
+    $('#txtSamples').onchange=e=>{if(e.target.value!=='')$('#txt').value=s[+e.target.value].text};
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

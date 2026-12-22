@@ -1,0 +1,13 @@
+﻿.idea/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# 训练好的小体积分类头随仓库分发，前端可直接预测
+!results/*.pt

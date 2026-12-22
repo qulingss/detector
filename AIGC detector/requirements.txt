@@ -1,0 +1,11 @@
+numpy
+pillow
+scikit-learn
+matplotlib
+pandas
+tqdm
+pyarrow
+huggingface_hub
+transformers>=4.56
+torch
+torchvision

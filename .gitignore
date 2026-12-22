@@ -1,0 +1,32 @@
+# ===== 大文件与运行产物：不进仓库 =====
+# 模型权重与原始数据集（协作者用脚本重新下载，见 README）
+AIGC detector/weights/
+AIGC detector/data/
+# 特征缓存与备份结果（可重新生成）
+AIGC detector/features/
+AIGC detector/results_mirage_baseline/
+
+# 通用大文件类型，防止再次误提交（GitHub 单文件上限 100 MB）
+*.parquet
+*.npz
+*.npy
+*.safetensors
+*.pth
+*.pt
+*.bin
+*.onnx
+*.zip
+*.7z
+
+# 训练/演示结果体积很小，保留给协作者与前端展示
+!AIGC detector/results/*.pt
+!AIGC detector/results/*.csv
+!AIGC detector/results/*.png
+
+# ===== 编辑器与临时文件 =====
+.idea/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
